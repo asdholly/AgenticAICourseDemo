@@ -462,7 +462,7 @@ HKUAgenticAIHomework/
 ## 13. How to Run
 
 ```bash
-cd HKUAgenticAIHomework
+cd RootFolder
 source .venv/bin/activate          # or conda activate stockpicker
 # local: ensure .env has a real OPENROUTER_API_KEY
 # cloud: set the same keys in Streamlit Community Cloud Secrets (TOML)
