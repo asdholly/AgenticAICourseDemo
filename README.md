@@ -24,7 +24,7 @@ conda activate stockpicker
 
 ```bash
 conda activate stockpicker
-cd HKUAgenticAIHomework
+cd RootFolderName
 pip install -r requirements.txt
 
 cp .env.example .env
