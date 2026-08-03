@@ -395,7 +395,7 @@ OPENROUTER_MODEL = "deepseek/deepseek-v4-flash"
 ## 10. Project Structure
 
 ```text
-HKUAgenticAIHomework/
+AgenticAIHomework/
 ├── .env                 # local secrets (gitignored)
 ├── .env.example         # template only
 ├── .streamlit/
