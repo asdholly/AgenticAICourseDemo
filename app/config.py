@@ -17,7 +17,7 @@ from typing import Any
 
 from dotenv import dotenv_values, load_dotenv
 
-# Repo root: HKUAgenticAIHomework/ (parent of app/)
+#This is for root folder
 ROOT = Path(__file__).resolve().parents[1]
 ENV_PATH = ROOT / ".env"
 
