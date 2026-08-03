@@ -314,7 +314,7 @@ File: `app/main.py`
 **Correct launch command** (do not use plain `python main.py`):
 
 ```bash
-cd HKUAgenticAIHomework
+cd RootFolderName
 source .venv/bin/activate
 streamlit run app/main.py
 ```
