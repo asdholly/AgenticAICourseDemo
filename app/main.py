@@ -30,6 +30,9 @@ st.caption(
     "Ask the orchestrator to analyze a ticker. "
     "Fundamental and Technical sub-agents run via CrewAI + OpenRouter."
 )
+st.caption(
+    "🎓 Academic proof-of-concept · closed course demo · not investment advice."
+)
 
 if "messages" not in st.session_state:
     st.session_state.messages = [

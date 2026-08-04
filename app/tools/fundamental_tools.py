@@ -6,25 +6,24 @@ from typing import Any
 
 from crewai.tools import tool
 
-from app.tools.common import TickerError, get_ticker, normalize_ticker, to_compact_json
+from app.tools.common import (
+    get_info_or_sample,
+    get_ticker,
+    normalize_ticker,
+    to_compact_json,
+)
 
 
-def _safe_info(ticker: str) -> dict[str, Any]:
-    t = get_ticker(ticker)
-    try:
-        info = t.info or {}
-    except Exception as exc:  # noqa: BLE001 - yfinance raises varied errors
-        raise TickerError(f"Failed to fetch company info for '{ticker}': {exc}") from exc
-    if not info:
-        raise TickerError(f"No fundamental data found for '{ticker}'.")
-    return info
+def _safe_info(ticker: str) -> tuple[dict[str, Any], str]:
+    """Return (info, source); falls back to deterministic synthetic data on 429/empty."""
+    return get_info_or_sample(ticker)
 
 
 @tool("get_company_info")
 def get_company_info(ticker: str) -> str:
     """Return compact company overview for a stock ticker (name, sector, industry, market cap, summary)."""
     symbol = normalize_ticker(ticker)
-    info = _safe_info(symbol)
+    info, source = _safe_info(symbol)
     payload = {
         "ticker": symbol,
         "name": info.get("shortName") or info.get("longName"),
@@ -38,7 +37,10 @@ def get_company_info(ticker: str) -> str:
         "employees": info.get("fullTimeEmployees"),
         "website": info.get("website"),
         "summary": (info.get("longBusinessSummary") or "")[:600],
+        "data_source": source,
     }
+    if source == "sample":
+        payload["note"] = "Live data unavailable (rate-limited); synthetic placeholders."
     return to_compact_json(payload)
 
 
@@ -46,7 +48,7 @@ def get_company_info(ticker: str) -> str:
 def get_key_ratios(ticker: str) -> str:
     """Return key valuation and profitability ratios for a stock ticker."""
     symbol = normalize_ticker(ticker)
-    info = _safe_info(symbol)
+    info, source = _safe_info(symbol)
     payload = {
         "ticker": symbol,
         "trailing_pe": info.get("trailingPE"),
@@ -68,7 +70,10 @@ def get_key_ratios(ticker: str) -> str:
         "fifty_two_week_high": info.get("fiftyTwoWeekHigh"),
         "fifty_two_week_low": info.get("fiftyTwoWeekLow"),
         "current_price": info.get("currentPrice") or info.get("regularMarketPrice"),
+        "data_source": source,
     }
+    if source == "sample":
+        payload["note"] = "Live data unavailable (rate-limited); synthetic placeholders."
     return to_compact_json(payload)
 
 
@@ -107,12 +112,16 @@ def get_financial_summary(ticker: str) -> str:
     try:
         income = _latest_row(getattr(t, "financials", None))
         cashflow = _latest_row(getattr(t, "cashflow", None))
-    except Exception as exc:  # noqa: BLE001
-        raise TickerError(f"Failed to fetch financials for '{symbol}': {exc}") from exc
+        source = "live"
+    except Exception:  # noqa: BLE001 - degrade instead of failing the crew
+        income, cashflow, source = {}, {}, "sample"
 
     payload = {
         "ticker": symbol,
         "latest_income": income,
         "latest_cashflow": cashflow,
+        "data_source": source,
     }
+    if source == "sample":
+        payload["note"] = "Live financials unavailable (rate-limited)."
     return to_compact_json(payload)

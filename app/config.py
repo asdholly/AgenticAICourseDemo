@@ -26,8 +26,11 @@ OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 OPENROUTER_SETTING_NAMES = ("OPENROUTER_API_KEY", "OPENROUTER_MODEL")
 PLACEHOLDER_KEY_MARKERS = ("your-key-here", "sk-or-v1-your-key")
 DISCLAIMER = (
-    "_Disclaimer: This analysis is for educational purposes only and is not "
-    "financial advice. Do your own research before making investment decisions._"
+    "_Disclaimer: Academic proof-of-concept for a course demo — a closed, "
+    "non-public project, **not** a real brokerage and **not** real investment "
+    "advice. Any Buy / Hold / Avoid output is illustrative only; market data may "
+    "be delayed, rate-limited, or synthetic placeholder. Do your own research "
+    "before making any investment decision._"
 )
 
 
